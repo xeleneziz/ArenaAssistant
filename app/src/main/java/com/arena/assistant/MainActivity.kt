@@ -51,6 +51,16 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(outState)
     }
 
+    @Deprecated("Deprecated by Android in favor of predictive back dispatch")
+    override fun onBackPressed() {
+        if (screen != "home") {
+            screen = "home"
+            render()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         if (screen == "home") render() else scheduleSessionTicker()
@@ -239,13 +249,26 @@ class MainActivity : Activity() {
         val trophies = EditText(this).apply { hint = "Кубки: например, 8 или -5"; inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED; setTextColor(Color.WHITE); setHintTextColor(muted) }
         layout.addView(outcome)
         layout.addView(trophies, margin(top = 8))
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Результат матча").setView(layout)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("Результат матча")
+            .setView(layout)
             .setNegativeButton("Отмена", null)
-            .setPositiveButton("Сохранить") { _, _ ->
-                val delta = trophies.text.toString().toIntOrNull()
-                if (delta == null) Toast.makeText(this, "Введите изменение кубков числом", Toast.LENGTH_SHORT).show()
-                else { MatchStore.add(this, outcome.selectedItemPosition == 0, delta); render() }
-            }.show()
+            .setPositiveButton("Сохранить", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val delta = trophies.text.toString().trim().toIntOrNull()
+                if (delta == null) {
+                    trophies.error = "Введите целое число кубков"
+                    trophies.requestFocus()
+                } else {
+                    MatchStore.add(this, outcome.selectedItemPosition == 0, delta)
+                    dialog.dismiss()
+                    render()
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun simpleSeek(onChange: (Int) -> Unit) = object : SeekBar.OnSeekBarChangeListener {

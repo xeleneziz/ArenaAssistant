@@ -16,7 +16,7 @@ Standalone Russian-language Android companion with a floating overlay, locally s
 - Main screen for overlay permission, start/stop, app status, and quick stats.
 - `OverlayService` using `WindowManager` and `TYPE_APPLICATION_OVERLAY`. It shows a movable, position-persistent bubble and an expandable panel; size and opacity are adjustable and stored locally.
 - Foreground-service notification with Android 14+ `specialUse` service type and declared special-use subtype.
-- Manual match recording (win/loss and signed trophy delta), local history, win rate, and confirmed reset using `SharedPreferences`. Session duration refreshes while the statistics screen is visible; the selected screen survives activity recreation.
+- Manual match recording (win/loss and signed trophy delta), local history, win rate, and confirmed reset using `SharedPreferences`. Invalid trophy input is validated without closing the dialog. Session duration refreshes while the statistics screen is visible; the selected screen survives activity recreation, and system Back returns to the home screen.
 - Honest v0.1 limitation: match results are entered by the user; no OCR, screen capture, game integration, or game APK modification.
 - GitHub Actions workflow builds a debug APK on pushes to the current working branch, pull requests targeting `main`, and manual `workflow_dispatch`; it installs JDK 17 and Android SDK 35 components and uploads the APK as a 14-day artifact. Actions are pinned to current major lines (checkout v7, setup-java v6, setup-android v4.0.4, upload-artifact v7) compatible with GitHub's Node 24 runner.
 
