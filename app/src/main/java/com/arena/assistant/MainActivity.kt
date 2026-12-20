@@ -9,6 +9,8 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
@@ -24,23 +26,45 @@ class MainActivity : Activity() {
     private val green = Color.rgb(82, 224, 163)
     private val muted = Color.rgb(168, 162, 190)
     private var screen = "home"
+    private var sessionDurationValue: TextView? = null
+    private val sessionHandler = Handler(Looper.getMainLooper())
+    private val sessionTicker = object : Runnable {
+        override fun run() {
+            sessionDurationValue?.text = MatchStore.durationLabel(MatchStore.sessionStart(this@MainActivity))
+            if (sessionDurationValue != null) sessionHandler.postDelayed(this, 30_000)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = bg
         window.navigationBarColor = bg
-        screen = intent.getStringExtra(EXTRA_SCREEN)?.takeIf { it == "stats" || it == "settings" } ?: "home"
+        screen = savedInstanceState?.getString("screen")
+            ?: intent.getStringExtra(EXTRA_SCREEN)?.takeIf { it == "stats" || it == "settings" }
+            ?: "home"
         MatchStore.sessionStart(this)
         render()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("screen", screen)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onResume() {
         super.onResume()
-        if (screen == "home") render()
+        if (screen == "home") render() else scheduleSessionTicker()
+    }
+
+    override fun onPause() {
+        sessionHandler.removeCallbacks(sessionTicker)
+        super.onPause()
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
     private fun render() {
+        sessionHandler.removeCallbacks(sessionTicker)
+        sessionDurationValue = null
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
@@ -64,6 +88,15 @@ class MainActivity : Activity() {
         setContentView(root)
         body.alpha = 0f
         body.animate().alpha(1f).setDuration(220).start()
+        scheduleSessionTicker()
+    }
+
+    private fun scheduleSessionTicker() {
+        sessionHandler.removeCallbacks(sessionTicker)
+        if (screen == "stats" && sessionDurationValue != null) {
+            sessionDurationValue?.text = MatchStore.durationLabel(MatchStore.sessionStart(this))
+            sessionHandler.postDelayed(sessionTicker, 30_000)
+        }
     }
 
     private fun header(body: LinearLayout, title: String, back: Boolean = false) {
@@ -240,7 +273,9 @@ class MainActivity : Activity() {
     }
     private fun metric(value: String, label: String) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; background = rounded(card, 17); setPadding(dp(8), dp(10), dp(8), dp(10))
-        addView(text(value, 20, Color.WHITE, true)); addView(text(label, 11, muted), margin(top = 4))
+        val valueView = text(value, 20, Color.WHITE, true)
+        if (label == "Текущая сессия") sessionDurationValue = valueView
+        addView(valueView); addView(text(label, 11, muted), margin(top = 4))
     }
     private fun rounded(color: Int, radius: Int) = android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius = dp(radius).toFloat() }
     private fun space(width: Int) = View(this)
