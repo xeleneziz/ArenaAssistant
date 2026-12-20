@@ -18,7 +18,7 @@ Standalone Russian-language Android companion with a floating overlay, locally s
 - Foreground-service notification with Android 14+ `specialUse` service type and declared special-use subtype.
 - Manual match recording (win/loss and signed trophy delta), local history, win rate, session duration, and confirmed reset using `SharedPreferences`.
 - Honest v0.1 limitation: match results are entered by the user; no OCR, screen capture, game integration, or game APK modification.
-- GitHub Actions workflow builds a debug APK on pushes to the current working branch, pull requests targeting `main`, and manual `workflow_dispatch`; it installs JDK 17 and Android SDK 35 components and uploads the APK as a 14-day artifact.
+- GitHub Actions workflow builds a debug APK on pushes to the current working branch, pull requests targeting `main`, and manual `workflow_dispatch`; it installs JDK 17 and Android SDK 35 components and uploads the APK as a 14-day artifact. Actions are pinned to current major lines (checkout v7, setup-java v6, setup-android v4.0.4, upload-artifact v7) compatible with GitHub's Node 24 runner.
 
 ## Build
 
@@ -36,7 +36,8 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`.
 - Compatibility configuration was checked: AGP 8.7.3 pairs with Gradle 8.9 and JDK 17; Kotlin plugin is 2.0.21 with JVM target 17.
 - Linux wrapper script has mode `755`; `gradle-wrapper.jar` is a valid ZIP/JAR with `GradleWrapperMain`.
 - `git diff --check` passes.
-- No system JDK or Android `sdkmanager` is preinstalled. For the requested isolated check, a Temurin 17.0.9 Java runtime was installed under `/tmp` from PyPI (`jdk4py`; this package provides a runtime, not a full compiler JDK). `./gradlew --no-daemon assembleDebug` was attempted with it but stopped before Gradle configuration: the wrapper could not fetch Gradle 8.9 from `services.gradle.org` because the sandbox network rejected the TLS connection. No APK was produced and Android SDK 35 was therefore not exercised. Do not report a successful build until CI or another configured environment builds it.
+- No system JDK or Android `sdkmanager` is preinstalled. For the requested isolated check, a Temurin 17.0.9 Java runtime was installed under `/tmp` from PyPI (`jdk4py`; this package provides a runtime, not a full compiler JDK). `./gradlew --no-daemon assembleDebug` was attempted with it but stopped before Gradle configuration: the wrapper could not fetch Gradle 8.9 from `services.gradle.org` because the sandbox network rejected the TLS connection. No local APK was produced.
+- The first GitHub Actions attempt successfully installed JDK 17 but failed during `Set up Android SDK`; SDK installation, build, and artifact steps were skipped. GitHub's runner forced legacy Node 20 actions onto Node 24 (visible in annotations), so workflow actions were upgraded to current Node 24-compatible major releases. A new CI run is pending after that workflow update. Do not report a successful APK build until CI completes all build and upload steps.
 
 ## Follow-up
 
