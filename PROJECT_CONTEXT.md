@@ -37,7 +37,8 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`.
 - Linux wrapper script has mode `755`; `gradle-wrapper.jar` is a valid ZIP/JAR with `GradleWrapperMain`.
 - `git diff --check` passes.
 - No system JDK or Android `sdkmanager` is preinstalled. For the requested isolated check, a Temurin 17.0.9 Java runtime was installed under `/tmp` from PyPI (`jdk4py`; this package provides a runtime, not a full compiler JDK). `./gradlew --no-daemon assembleDebug` was attempted with it but stopped before Gradle configuration: the wrapper could not fetch Gradle 8.9 from `services.gradle.org` because the sandbox network rejected the TLS connection. No local APK was produced.
-- The first GitHub Actions attempt successfully installed JDK 17 but failed during `Set up Android SDK`; SDK installation, build, and artifact steps were skipped. GitHub's runner forced legacy Node 20 actions onto Node 24 (visible in annotations), so workflow actions were upgraded to current Node 24-compatible major releases. A new CI run is pending after that workflow update. Do not report a successful APK build until CI completes all build and upload steps.
+- The first GitHub Actions attempt installed JDK 17 but failed during `Set up Android SDK`; the later steps were skipped. The runner annotations reported the legacy Node 20 action lines were being forced onto Node 24, so the workflow actions were upgraded to Node 24-compatible releases.
+- The follow-up PR CI run **passed** all steps: JDK 17 setup, Android SDK setup, SDK/build-tools 35 install, `assembleDebug`, and artifact upload. Run: [50612278202](https://github.com/xeleneziz/ArenaAssistant/actions/runs/50612278202). Artifact `arena-assistant-debug-apk` is present (837,879 bytes; expires 2027-01-03). This is a successful GitHub CI APK build; the local sandbox still cannot fetch the Gradle distribution, so a local build was not completed.
 
 ## Follow-up
 
